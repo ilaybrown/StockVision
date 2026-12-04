@@ -1,5 +1,7 @@
 # StockVision - Financial Analytics & ML Prediction Platform
 
+[![CI](https://github.com/ilaybrown/StockVision/actions/workflows/ci.yml/badge.svg)](https://github.com/ilaybrown/StockVision/actions/workflows/ci.yml)
+
 > A team project at the Technion. This repository is my copy of the team's work: [NoamAvital8/stocks-prediction-site---Technion](https://github.com/NoamAvital8/stocks-prediction-site---Technion).
 
 ## Overview
