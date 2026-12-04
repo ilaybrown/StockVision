@@ -1,79 +1,43 @@
-# StockVision
+# StockVision (fork)
 
-StockVision is a three-service stock-prediction web application: Flask web,
-prediction worker, and PostgreSQL. The repository-root `compose.yaml` delegates
-to the versioned Compose definition under `stockvision_landing`, so the standard
-first-run command works from this directory. Dynamic requests are protected by
-application-wide account and IP budgets in addition to stricter per-action
-limits and durable database quotas. Administrators can approve pending stock
-requests or reject a grouped request with the Hebrew `מחק` action, which
-deletes every pending request for that symbol without activating it.
-The prediction worker reloads administrator-managed symbols at each scheduled
-five-minute scan, warms newly approved stocks, and publishes their model output
-and Signal Score without requiring an application restart.
-Account verification and password-reset email use a five-minute per-account
-cooldown. A failed SMTP attempt releases only its own cooldown reservation so
-the user can retry immediately, and production deployment now proves that SMTP
-accepts a self-addressed account-email check before recording a release. The
-verification-resend page explicitly explains that an already verified account
-does not receive another message, and a rejected dispatcher event now returns
-HTTP 503 instead of a false success. The authenticated hamburger menu is
-height-limited and vertically scrollable, keeping every user and administrator
-action reachable at short viewport heights or increased browser zoom.
-Each verified user can create one revocable API key from the account page and
-use it to send text messages through `POST /api/v1/messages`. Private chat also
-supports a personal self-conversation, permanent self-message deletion, and an
-optional mode that expires only newly created self-messages after seven days.
+> Fork of [NoamAvital8/stocks-prediction-site---Technion](https://github.com/NoamAvital8/stocks-prediction-site---Technion), a Technion team project. The original repository and its authors are credited below. This fork exists to show my part of the work.
 
-## Run locally
+StockVision is a stock-prediction web platform. A Flask web app, a prediction worker and PostgreSQL run as three services under Docker Compose. Users browse stocks, see model output and a signal score, read a market news feed, join a forum and chat, and get notifications.
 
-1. Copy `stockvision_landing/.env.example` to `stockvision_landing/.env` and set
-   the required secrets. Cloudflare's documented test keys may be used only in
-   the explicit local test mode described in the full README.
-2. Start the stack from the repository root:
+## My contribution
 
-   ```powershell
-   docker compose up --build
-   ```
+I committed to this repository as [@ilaybrown](https://github.com/ilaybrown) between July and August 2026 (15 commits). The full project is a team effort, and most of the code, including the ML pipeline, forum, chat, notifications and CI/CD, was written by my teammates.
 
-3. Open `http://127.0.0.1:5000`.
+**Landing page and app base (July 2026)**
+- Built the first StockVision landing page: Flask app factory, login and registration, SQLAlchemy models, templates and CSS.
 
-For configuration, Hetzner deployment, security controls, feature documentation,
-and troubleshooting, see [the full application README](stockvision_landing/README.md).
+**Stock detail pages (July 2026)**
+- Added stock detail pages and the watchlist data layer (`stock_service.py`, `stock_detail.html`, dashboard and stocks views).
+- Built interactive stock charts (the repository depends on Plotly and yfinance): zoom behaviour, date ticks and labels, indicator display and indicator colour rules.
+- Added a mocked model-results section on the stock page, with probabilities that vary per stock, as a placeholder before the real models were wired in.
 
-## Test
+**Bug reports (July 2026)**
+- Added an authenticated bug-report box with its own service, view and styling.
 
-Tests require Python 3.11. From a fresh clone, install the versioned test
-dependencies once and then run the deterministic suite:
+**Market news and navigation (August 2026)**
+- Ported the Yahoo Finance market-news logic from the fine-tuning branch: cached, fail-soft headline fetching, HTTPS-only link normalisation, newest-first ordering, and an explicit "unavailable" state instead of fake news.
+- Replaced the market overview with a news-only feed and reworked the shared navigation (signed-out links, signed-in hamburger menu).
+- Fixed an intermittent natural-key collision on rapid bug-report submissions by assigning per-user monotonic timestamps.
+- Added tests for navigation, news normalisation and ordering, and template layout.
 
-```powershell
-python -m pip install -r .\stockvision_landing\web\requirements.txt
-python -m pytest -q
-```
+**Strict image-classifier upload API (August 2026)**
+- Built a classifier upload endpoint with strict validation: multipart field name, declared MIME type (PNG/JPEG only) and real byte decoding with Pillow, so disguised text files, GIFs posing as PNGs and empty uploads are rejected. Added size and dimension limits and process-local success/failure counters.
+- Wrote the matching tests (`tests/test_classifier_api.py`) for the valid and invalid cases.
+- Later fixed classifier image validation and database-outage handling, with tests for error handling and the notification dispatcher, and updated the test report and plan.
 
-The feature-to-test map is in [tests/TEST_PLAN.md](tests/TEST_PLAN.md), and the
-latest verification record is in
-[stockvision_landing/docs/TEST_REPORT.md](stockvision_landing/docs/TEST_REPORT.md).
+Across my commits: roughly 96 files touched, about 6,100 lines added and 470 removed.
 
-## Final report
+## Tech stack
 
-The submission report is saved as
-[stockvision_landing/docs/StockVision_Final_Project_Report.pdf](stockvision_landing/docs/StockVision_Final_Project_Report.pdf).
-It contains the application and feature explanation, detailed test evidence for
-each feature, and the integrated backend risk assessment required by
-`Proj_Guidelines.pdf`.
+Python 3.11, Flask (Flask-Login, Flask-SQLAlchemy, Flask-WTF, Flask-Limiter), PostgreSQL, Docker Compose, pandas, yfinance, Plotly, Pillow, pytest. The ML pipeline in the repository uses scikit-learn, XGBoost and PyTorch (LSTM, GRU, CNN, MLP models). Deployment targets Hetzner and Azure; CI runs on GitHub Actions.
 
-## Submission checklist
+## Credits
 
-- Submit the private repository link:
-  <https://github.com/NoamAvital8/stocks-prediction-site---Technion>.
-- Before submission, confirm that `EladKal6` and `cnoam` have accepted
-  collaborator access. Pending invitations do not appear in the accepted
-  collaborator list.
-- Submit the demonstration video through the course submission form. The video
-  is a separate submission artifact and is not stored in this repository.
-- Submit the poster through the separate faculty-website submission link
-  specified by the course staff. The poster is not part of this repository
-  submission.
-- Submit only after the latest `main` workflow is green in
-  [GitHub Actions](https://github.com/NoamAvital8/stocks-prediction-site---Technion/actions).
+Original project by the StockVision team at the Technion: [NoamAvital8](https://github.com/NoamAvital8) (repository owner), GalPinto7 and other teammates. Original repository: https://github.com/NoamAvital8/stocks-prediction-site---Technion
+
+The original README is kept in the repository as [README_ORIGINAL.md](README_ORIGINAL.md). See it for setup, testing and deployment instructions.
