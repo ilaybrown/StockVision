@@ -6,6 +6,10 @@
 
 StockVision is a stock-prediction web platform. A Flask web app, a prediction worker and PostgreSQL run as three services under Docker Compose. Users browse stocks, see model output and a signal score, read a market news feed, join a forum and chat, and get notifications.
 
+## Technologies
+
+Python · Flask · PostgreSQL · SQLAlchemy · Docker · Plotly · Pandas · scikit-learn · PyTorch · XGBoost · pytest · GitHub Actions
+
 ## Key Features
 
 - Stock pages with interactive Plotly charts and technical indicators
@@ -16,12 +20,12 @@ StockVision is a stock-prediction web platform. A Flask web app, a prediction wo
 
 ## My Contributions
 
-- **Landing page and app base:** first StockVision landing page, with Flask app factory, login and registration, SQLAlchemy models, templates and CSS.
-- **Stock detail pages and charts:** stock detail pages and the watchlist data layer, plus interactive charts with zoom, date ticks, indicator display and indicator colour rules.
-- **Market news and navigation:** Yahoo Finance news feed with caching, fail-soft fetching, HTTPS-only links, newest-first ordering and an explicit "unavailable" state. Reworked the shared navigation.
-- **Bug-report feature:** authenticated bug-report box with its own service, view and styling, and a fix for key collisions on rapid submissions.
-- **Secure image upload API:** an upload endpoint with strict validation: multipart field name, declared MIME type (PNG/JPEG only), real byte decoding with Pillow, and size and dimension limits. It rejects disguised text files, GIFs posing as PNGs and empty uploads, and keeps success/failure counters. Covered by `tests/test_classifier_api.py`.
-- **Testing and error handling:** tests for navigation, news normalisation, templates, error handling and the notification dispatcher; fixes for upload validation and database-outage handling; updates to the test report and plan.
+- Developed the initial Flask application, authentication flow, and SQLAlchemy data models.
+- Built stock detail pages, watchlist services, and interactive financial charts using Plotly ([stock_service.py](stockvision_landing/web/website/services/stock_service.py)).
+- Integrated a resilient Yahoo Finance news service with caching, data normalization, and failure recovery ([market_content_service.py](stockvision_landing/web/website/services/market_content_service.py)).
+- Implemented authenticated bug reporting and resolved timestamp-based key collisions.
+- Developed a secure image-upload API with MIME verification, file decoding, and size constraints ([classifier_service.py](stockvision_landing/web/website/services/classifier_service.py), [tests](tests/test_classifier_api.py)).
+- Added automated tests and improved database-outage handling and API reliability.
 
 I committed as [@ilaybrown](https://github.com/ilaybrown) in July and August 2026.
 
